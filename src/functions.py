@@ -157,7 +157,7 @@ def text_to_children(text):
 
 def copy_all():
     src = "static"
-    dst = "public"
+    dst = "docs"
 
     if os.path.exists(src):
         if os.path.exists(dst):
@@ -173,7 +173,7 @@ def extract_title(markdown):
             return block[2:].strip()
     raise Exception("No h1 header found")
     
-def generate_page(from_path, template_path, dest_path):
+def generate_page(from_path, template_path, dest_path,basepath):
     print(f"Generating a page from {from_path} to {dest_path} using {template_path}")
     dir_path = os.path.dirname(dest_path)
     if dir_path:
@@ -185,10 +185,12 @@ def generate_page(from_path, template_path, dest_path):
     html_md = markdown_to_html_node(md).to_html()
     template = template.replace("{{ Title }}",extract_title(md))
     template = template.replace("{{ Content }}", html_md)
+    template = template.replace('href="/', f'href="{basepath}/')
+    template = template.replace('src="/', f'src="{basepath}/')
     with open(dest_path,"w") as f:
         f.write(template)
 
-def generate_pages_recursively(dir_path_content,template_path,dest_dir_path):
+def generate_pages_recursively(dir_path_content,template_path,dest_dir_path,basepath):
     dirs = os.listdir(dir_path_content)
     
     for dir in dirs:
@@ -200,7 +202,7 @@ def generate_pages_recursively(dir_path_content,template_path,dest_dir_path):
            relative = relative.replace(".md",".html")
            final_path = os.path.join(dest_dir_path,relative)
            print(final_path)
-           generate_page(full_path,template_path,final_path)
+           generate_page(full_path,template_path,final_path,basepath)
         elif os.path.isdir(full_path):
             
-            generate_pages_recursively(full_path,template_path,dest_dir_path)
+            generate_pages_recursively(full_path,template_path,dest_dir_path,basepath)
