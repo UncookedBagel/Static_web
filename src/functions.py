@@ -185,8 +185,8 @@ def generate_page(from_path, template_path, dest_path,basepath):
     html_md = markdown_to_html_node(md).to_html()
     template = template.replace("{{ Title }}",extract_title(md))
     template = template.replace("{{ Content }}", html_md)
-    template = template.replace('href="/', f'href="{basepath}/')
-    template = template.replace('src="/', f'src="{basepath}/')
+    template = template.replace('href="/"', f'href="{basepath}/')
+    template = template.replace('src="/"', f'src="{basepath}/')
     with open(dest_path,"w") as f:
         f.write(template)
 
